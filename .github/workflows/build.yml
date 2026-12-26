@@ -6,15 +6,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o bot-setas-expo.zip
+      - name: Corrigir o modulo bot
+        run: |
+          cat > modules/bot/android/build.gradle <<'EOF'
+          plugins {
+            id 'com.android.library'
+            id 'expo-module-gradle-plugin'
+          }
+          group = 'bot.setas'
+          version = '1.0.0'
+          android {
+            namespace 'bot.setas'
+            defaultConfig {
+              versionCode 1
+              versionName '1.0.0'
+            }
+          }
+          EOF
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: npx expo install react react-native
+      - run: npx expo install react react-native babel-preset-expo
       - run: npx expo prebuild -p android --no-install
-      - run: echo "android.minSdkVersion=30" >> android/gradle.properties
-      - run: printf '\nandroid.newDsl=false\n' >> android/gradle.properties
+      - run: printf '\nandroid.minSdkVersion=30\nandroid.newDsl=false\n' >> android/gradle.properties
       - run: cd android && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with: { name: bot-setas-apk, path: android/app/build/outputs/apk/release/app-release.apk }

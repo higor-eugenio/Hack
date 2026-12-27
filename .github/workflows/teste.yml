@@ -1,0 +1,13 @@
+name: Teste do bot
+on: [push, workflow_dispatch]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o bot-setas-expo.zip
+      - run: kotlinc teste/Android.kt teste/Teste.kt modules/bot/android/src/main/java/bot/setas/Solver.kt -include-runtime -d teste.jar
+      - run: java -Djava.awt.headless=true -Xmx2g -jar teste.jar
+      - uses: actions/upload-artifact@v4
+        with: { name: resultado-do-teste, path: saida }
+        
